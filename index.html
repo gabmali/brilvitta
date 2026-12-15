@@ -148,6 +148,11 @@ footer small{opacity:.7}
 /* ===== BOTÃO FLUTUANTE DO WHATSAPP ===== */
 .flutuante{transition:opacity .2s;position:fixed;right:18px;bottom:18px;width:60px;height:60px;border-radius:50%;background:var(--verde-wpp);color:var(--preto);display:grid;place-items:center;font-size:2rem;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:50;text-decoration:none}
 
+@media (max-width:820px){
+  .flutuante{width:50px;height:50px;font-size:1.7rem;right:12px;bottom:12px}
+  footer{padding-bottom:84px}  /* espaço para o botão flutuante não cobrir o rodapé */
+}
+
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
@@ -383,13 +388,23 @@ document.getElementById("f-enviar").addEventListener("click", () => {
   window.open("https://wa.me/" + TELEFONE + "?text=" + encodeURIComponent(texto), "_blank");
 });
 
-/* Esconde o botão flutuante enquanto o formulário de contato está na tela (para não tampar os campos) */
+/* Botão flutuante do WhatsApp: fica escondido no topo (onde já há um botão grande)
+   e na área de contato (para não tampar os campos). Aparece no meio da página. */
 const flutuante = document.querySelector(".flutuante");
 if ("IntersectionObserver" in window) {
-  new IntersectionObserver(([e]) => {
-    flutuante.style.opacity = e.isIntersecting ? "0" : "1";
-    flutuante.style.pointerEvents = e.isIntersecting ? "none" : "auto";
-  }, { threshold: 0.15 }).observe(document.querySelector("#contato"));
+  const escondeEm = new Set();
+  const atualizar = () => {
+    const esconder = escondeEm.size > 0;
+    flutuante.style.opacity = esconder ? "0" : "1";
+    flutuante.style.pointerEvents = esconder ? "none" : "auto";
+    flutuante.tabIndex = esconder ? -1 : 0;
+  };
+  const obs = new IntersectionObserver(entradas => {
+    entradas.forEach(e => e.isIntersecting ? escondeEm.add(e.target.id) : escondeEm.delete(e.target.id));
+    atualizar();
+  }, { threshold: 0.15 });
+  obs.observe(document.querySelector("#inicio"));
+  obs.observe(document.querySelector("#contato"));
 }
 
 /* Menu do celular: abre e fecha ao tocar no ícone */
